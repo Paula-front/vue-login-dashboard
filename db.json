@@ -1,0 +1,9 @@
+{
+  "frameworks": [
+    { "id": 1, "nombre": "Vue.js", "version": "3.x", "lenguaje": "JavaScript" },
+    { "id": 2, "nombre": "React", "version": "18.x", "lenguaje": "JavaScript" },
+    { "id": 3, "nombre": "Angular", "version": "17.x", "lenguaje": "TypeScript" },
+    { "id": 4, "nombre": "Svelte", "version": "4.x", "lenguaje": "JavaScript" },
+    { "id": 5, "nombre": "Nuxt.js", "version": "3.x", "lenguaje": "JavaScript" }
+  ]
+}
