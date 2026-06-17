@@ -6,12 +6,10 @@
         <p>Ingresa tus credenciales para continuar</p>
       </div>
 
-      <!-- Formulario local, no en el store -->
       <div class="login-form">
 
-        <!-- Mensaje de error desde el store -->
-        <div v-if="error" class="error-message">
-          ⚠️ {{ error }}
+        <div v-if="authStore.error" class="error-message">
+          ⚠️ {{ authStore.error }}
         </div>
 
         <div class="form-group">
@@ -21,7 +19,7 @@
             v-model="localUsername"
             type="text"
             placeholder="Ej: admin"
-            :disabled="loading"
+            :disabled="authStore.loading"
           />
         </div>
 
@@ -32,17 +30,13 @@
             v-model="localPassword"
             type="password"
             placeholder="Ej: 1234"
-            :disabled="loading"
+            :disabled="authStore.loading"
             @keyup.enter="handleLogin"
           />
         </div>
 
-        <button
-          class="btn-login"
-          @click="handleLogin"
-          :disabled="loading"
-        >
-          <span v-if="loading">⏳ Verificando...</span>
+        <button class="btn-login" @click="handleLogin" :disabled="authStore.loading">
+          <span v-if="authStore.loading">⏳ Verificando...</span>
           <span v-else>Ingresar</span>
         </button>
 
@@ -53,30 +47,20 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { useStore } from 'vuex'
+import { ref } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 
-const store = useStore()
+const authStore = useAuthStore()
 const router = useRouter()
 
-// Estado local del formulario (no en el store)
 const localUsername = ref('')
 const localPassword = ref('')
 
-// Estado del módulo auth desde el store
-const loading = computed(() => store.state.auth.loading)
-const error = computed(() => store.state.auth.error)
-
 async function handleLogin() {
-  // Solo dispatch, sin Axios directo aquí
-  await store.dispatch('auth/doLogin', {
-    username: localUsername.value,
-    password: localPassword.value
-  })
+  await authStore.doLogin(localUsername.value, localPassword.value)
 
-  // Si el login fue exitoso, navegar al Dashboard
-  if (store.getters['auth/isAuthenticated']) {
+  if (authStore.isAuthenticated) {
     router.push({ name: 'Dashboard' })
   }
 }

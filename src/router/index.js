@@ -1,24 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import store from '@/store'
-
+import { useAuthStore } from '@/stores/auth'
 import AppLogin from '@/views/AppLogin.vue'
 import UserDashboard from '@/views/UserDashboard.vue'
 
 const routes = [
-  {
-    path: '/',
-    redirect: '/login'
-  },
-  {
-    path: '/login',
-    name: 'Login',
-    component: AppLogin
-  },
+  { path: '/', redirect: '/login' },
+  { path: '/login', name: 'Login', component: AppLogin },
   {
     path: '/dashboard',
     name: 'Dashboard',
     component: UserDashboard,
-    meta: { requiresAuth: true }   // ← Ruta privada
+    meta: { requiresAuth: true }
   }
 ]
 
@@ -27,13 +19,10 @@ const router = createRouter({
   routes
 })
 
-// Guard global: se ejecuta ANTES de cada navegación
 router.beforeEach((to, from, next) => {
-  const requiereAuth = to.meta.requiresAuth
-  const estaAutenticado = store.getters['auth/isAuthenticated']
+  const authStore = useAuthStore()
 
-  if (requiereAuth && !estaAutenticado) {
-    // Redirige a login si la ruta es privada y no hay sesión
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next({ name: 'Login' })
   } else {
     next()

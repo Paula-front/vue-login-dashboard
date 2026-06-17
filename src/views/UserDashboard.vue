@@ -1,44 +1,33 @@
 <template>
   <div class="dashboard">
 
-    <!-- Header -->
     <header class="dashboard-header">
       <div class="header-content">
         <h1>📊 Dashboard</h1>
         <div class="user-info">
-          <span class="greeting">👋 Hola, <strong>{{ username }}</strong></span>
-          <button class="btn-logout" @click="handleLogout">
-            🚪 Salir
-          </button>
+          <span class="greeting">👋 Hola, <strong>{{ authStore.username }}</strong></span>
+          <button class="btn-logout" @click="handleLogout">🚪 Salir</button>
         </div>
       </div>
     </header>
 
-    <!-- Contenido principal -->
     <main class="dashboard-main">
       <div class="section-title">
         <h2>🛠️ Frameworks Disponibles</h2>
-        <button class="btn-reload" @click="cargarFrameworks">🔄 Recargar</button>
+        <button class="btn-reload" @click="frameworksStore.cargar()">🔄 Recargar</button>
       </div>
 
-      <!-- Estado de carga -->
-      <div v-if="loading" class="loading-state">
+      <div v-if="frameworksStore.loading" class="loading-state">
         <div class="spinner"></div>
         <p>Cargando frameworks...</p>
       </div>
 
-      <!-- Error -->
-      <div v-else-if="error" class="error-state">
-        ⚠️ {{ error }}
+      <div v-else-if="frameworksStore.error" class="error-state">
+        ⚠️ {{ frameworksStore.error }}
       </div>
 
-      <!-- Lista de items desde el store -->
-      <div v-else-if="items.length > 0" class="frameworks-grid">
-        <div
-          v-for="fw in items"
-          :key="fw.id"
-          class="framework-card"
-        >
+      <div v-else-if="frameworksStore.items.length > 0" class="frameworks-grid">
+        <div v-for="fw in frameworksStore.items" :key="fw.id" class="framework-card">
           <div class="card-id">#{{ fw.id }}</div>
           <h3>{{ fw.nombre }}</h3>
           <span class="badge">{{ fw.version }}</span>
@@ -46,7 +35,6 @@
         </div>
       </div>
 
-      <!-- Sin datos -->
       <div v-else class="empty-state">
         No hay frameworks disponibles.
       </div>
@@ -55,31 +43,22 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
-import { useStore } from 'vuex'
+import { onMounted } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+import { useFrameworksStore } from '@/stores/frameworks'
 import { useRouter } from 'vue-router'
 
-const store = useStore()
+const authStore = useAuthStore()
+const frameworksStore = useFrameworksStore()
 const router = useRouter()
 
-// Datos del store (nada de Axios directo aquí)
-const username = computed(() => store.state.auth.username)
-const items = computed(() => store.state.frameworks.items)
-const loading = computed(() => store.state.frameworks.loading)
-const error = computed(() => store.state.frameworks.error)
-
-function cargarFrameworks() {
-  store.dispatch('frameworks/cargar')
-}
-
 function handleLogout() {
-  store.dispatch('auth/doLogout')
+  authStore.doLogout()
   router.push({ name: 'Login' })
 }
 
-// Al montar el componente, cargar los datos
 onMounted(() => {
-  cargarFrameworks()
+  frameworksStore.cargar()
 })
 </script>
 
